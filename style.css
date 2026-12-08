@@ -1,0 +1,595 @@
+/* ==========================================================================
+   CERDITO ASMR EN LAS NUBES — Mobile-First Glassmorphism & Pastel Neon CSS
+   ========================================================================== */
+:root {
+  --bg-night: #100924;
+  --glass-dark: rgba(16, 11, 34, 0.72);
+  --glass-hud: rgba(18, 12, 38, 0.52);
+  --border-soft: rgba(255, 255, 255, 0.18);
+  --neon-pink: #ff94d2;
+  --neon-lavender: #c9a6ff;
+  --neon-mint: #8fffe0;
+  --neon-gold: #ffe094;
+  --text-main: #fff9fe;
+  --text-soft: rgba(250, 238, 255, 0.82);
+  --radius-card: 28px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+html,
+body {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background-color: var(--bg-night);
+  color: var(--text-main);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  touch-action: none;
+}
+
+#canvas-container {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  touch-action: none;
+}
+
+#canvas-container canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   Overlays (Inicio y Modal Final)
+   -------------------------------------------------------------------------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  background: radial-gradient(circle at 50% 25%, rgba(46, 24, 82, 0.52), rgba(9, 5, 22, 0.86));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.neon-border-wrap {
+  width: 100%;
+  max-width: 440px;
+  padding: 1.5px;
+  border-radius: calc(var(--radius-card) + 1.5px);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 148, 210, 0.82),
+    rgba(201, 166, 255, 0.55) 48%,
+    rgba(143, 255, 224, 0.82)
+  );
+  box-shadow:
+    0 24px 60px rgba(4, 2, 16, 0.72),
+    0 0 34px rgba(255, 148, 210, 0.24),
+    0 0 42px rgba(143, 255, 224, 0.14);
+  animation: gentleFloat 5s ease-in-out infinite;
+}
+
+.glass-card {
+  border-radius: var(--radius-card);
+  background: var(--glass-dark);
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  padding: 24px 20px 22px;
+  text-align: center;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.piggy-emblem {
+  font-size: 2.3rem;
+  margin-bottom: 6px;
+  filter: drop-shadow(0 6px 16px rgba(255, 148, 210, 0.55));
+  animation: piggyHop 2.2s ease-in-out infinite;
+}
+
+.pill-tag {
+  display: inline-block;
+  padding: 5px 13px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+  color: var(--neon-pink);
+  background: rgba(255, 148, 210, 0.14);
+  border: 1px solid rgba(255, 148, 210, 0.36);
+  margin-bottom: 10px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: 'Fredoka', sans-serif;
+  letter-spacing: 0.01em;
+}
+
+.start-card h1 {
+  font-size: clamp(1.85rem, 6vw, 2.35rem);
+  font-weight: 700;
+  background: linear-gradient(125deg, #ffffff 10%, #ffd4ee 52%, #b6fff0 95%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  font-size: 0.92rem;
+  line-height: 1.48;
+  color: var(--text-soft);
+  margin-bottom: 16px;
+}
+
+.subtitle strong {
+  color: #ffe3f5;
+}
+
+.materials-preview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.mat-chip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+  padding: 9px 11px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.mat-chip span {
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.mat-chip strong {
+  display: block;
+  font-size: 0.8rem;
+  color: #fff;
+}
+
+.mat-chip small {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--text-soft);
+}
+
+.sound-note {
+  font-size: 0.78rem;
+  color: #ffe5f6;
+  margin-bottom: 15px;
+  opacity: 0.92;
+}
+
+.btn-primary {
+  width: 100%;
+  border: none;
+  border-radius: 18px;
+  padding: 14px 20px;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: #23113d;
+  background: linear-gradient(135deg, #ffd1ec 0%, #d8c2ff 48%, #a6ffea 100%);
+  box-shadow:
+    0 10px 26px rgba(255, 148, 210, 0.36),
+    0 0 18px rgba(143, 255, 224, 0.24);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.16s ease, box-shadow 0.2s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(255, 148, 210, 0.5);
+}
+
+.btn-primary:active {
+  transform: scale(0.96);
+}
+
+.btn-secondary {
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 18px;
+  padding: 13px 18px;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.09);
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.16s ease;
+}
+
+.btn-secondary:active {
+  transform: scale(0.96);
+}
+
+.controls-hint {
+  margin-top: 13px;
+  font-size: 0.74rem;
+  line-height: 1.52;
+  color: rgba(242, 230, 255, 0.74);
+}
+
+/* --------------------------------------------------------------------------
+   HUD Minimalista con Barra de Progreso + Cerdito + Combos ASMR
+   -------------------------------------------------------------------------- */
+.hud {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: 12px;
+  right: 12px;
+  z-index: 20;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.hud-left {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  pointer-events: auto;
+}
+
+.hud-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  pointer-events: auto;
+}
+
+.hud-progress-card {
+  width: 158px;
+  padding: 8px 12px 10px;
+  border-radius: 18px;
+  background: var(--glass-hud);
+  border: 1px solid var(--border-soft);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 8px 22px rgba(8, 4, 24, 0.3);
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 7px;
+}
+
+.progress-title {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  color: var(--neon-pink);
+}
+
+.progress-level {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.progress-track {
+  position: relative;
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.progress-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--neon-pink), var(--neon-lavender), var(--neon-mint));
+  box-shadow: 0 0 10px rgba(255, 148, 210, 0.7);
+  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pig-marker {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  transform: translate(-50%, -52%);
+  font-size: 1rem;
+  filter: drop-shadow(0 2px 6px rgba(255, 148, 210, 0.8));
+  transition: left 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.combo-badge {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(255, 148, 210, 0.28), rgba(143, 255, 224, 0.24));
+  border: 1px solid rgba(255, 210, 240, 0.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 6px 18px rgba(255, 148, 210, 0.26);
+  transform-origin: left center;
+}
+
+.combo-badge.pop {
+  animation: comboPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.combo-label {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: var(--neon-gold);
+}
+
+.combo-badge strong {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.94rem;
+  color: #fff;
+}
+
+.cp-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--glass-hud);
+  border: 1px solid var(--border-soft);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.86rem;
+}
+
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--border-soft);
+  background: var(--glass-hud);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.14s ease, opacity 0.2s ease;
+}
+
+.icon-btn:active {
+  transform: scale(0.9);
+}
+
+.icon-btn.muted {
+  opacity: 0.5;
+}
+
+/* --------------------------------------------------------------------------
+   Tarjeta Flotante de Mensajes Secretos para Solangy
+   -------------------------------------------------------------------------- */
+.romantic-toast {
+  position: fixed;
+  top: calc(max(12px, env(safe-area-inset-top)) + 68px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-22px) scale(0.94);
+  z-index: 25;
+  width: min(calc(100% - 28px), 400px);
+  padding: 15px 18px;
+  border-radius: 22px;
+  background: rgba(18, 11, 38, 0.78);
+  border: 1.5px solid rgba(255, 180, 224, 0.55);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    0 18px 42px rgba(8, 4, 24, 0.55),
+    0 0 28px rgba(255, 148, 210, 0.28);
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.romantic-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+.toast-shimmer {
+  position: absolute;
+  top: 0;
+  left: -50%;
+  width: 65%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--neon-gold), var(--neon-pink), transparent);
+  animation: shimmerSweep 2.6s linear infinite;
+}
+
+.toast-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--neon-gold);
+  margin-bottom: 4px;
+}
+
+.romantic-toast h3 {
+  font-size: 1.04rem;
+  color: #ffe2f4;
+  margin-bottom: 5px;
+}
+
+.romantic-toast p {
+  font-size: 0.87rem;
+  line-height: 1.48;
+  color: rgba(255, 250, 255, 0.94);
+}
+
+/* Pista táctil inferior inicial */
+.drag-hint {
+  position: fixed;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 16;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(18, 12, 38, 0.54);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 0.78rem;
+  color: #ffe8f6;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0.92;
+  transition: opacity 0.8s ease;
+}
+
+.drag-hint.fade-out {
+  opacity: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Modal Final (Nivel 35)
+   -------------------------------------------------------------------------- */
+.final-wrap {
+  max-width: 470px;
+}
+
+.final-icon {
+  font-size: 2.35rem;
+  margin-bottom: 6px;
+  filter: drop-shadow(0 0 18px rgba(255, 148, 210, 0.7));
+  animation: piggyHop 2s ease-in-out infinite;
+}
+
+.final-card h2 {
+  font-size: clamp(1.5rem, 5vw, 1.95rem);
+  background: linear-gradient(125deg, #ffffff, #ffd2ee 50%, #a8ffeb);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 12px;
+}
+
+.final-letter {
+  text-align: left;
+  background: rgba(10, 6, 24, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 18px;
+  padding: 16px;
+  font-size: 0.91rem;
+  line-height: 1.65;
+  color: rgba(255, 248, 255, 0.95);
+  white-space: pre-line;
+  max-height: 39vh;
+  overflow-y: auto;
+  touch-action: pan-y;
+  margin-bottom: 12px;
+}
+
+.final-signature {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--neon-pink);
+  margin-bottom: 16px;
+}
+
+.final-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* Keyframes */
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes piggyHop {
+  0%, 100% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-6px) scale(1.05, 1.08); }
+  75% { transform: translateY(0) scale(1.06, 0.94); }
+}
+
+@keyframes comboPop {
+  0% { transform: scale(0.82); }
+  55% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+
+@keyframes shimmerSweep {
+  0% { left: -60%; }
+  100% { left: 120%; }
+}
+
+@media (max-width: 480px) {
+  .glass-card {
+    padding: 20px 16px 18px;
+  }
+  .hud-progress-card {
+    width: 142px;
+  }
+  .final-actions {
+    grid-template-columns: 1fr;
+  }
+}

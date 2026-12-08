@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#140d2b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Cerdito ASMR ✨ Para Solangy</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./style.css" />
+
+  <!-- ES Modules vía CDN (Three.js v0.164.1 + Addons Oficiales, sin npm ni bundler) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Escena WebGL 3D -->
+  <div id="canvas-container" aria-label="Juego 3D Cerdito ASMR para Solangy"></div>
+
+  <!-- Pantalla de Inicio (Vidrio esmerilado oscuro + bordes neón pastel) -->
+  <section id="start-screen" class="overlay active" role="dialog" aria-modal="true">
+    <div class="neon-border-wrap">
+      <div class="glass-card start-card">
+        <div class="piggy-emblem" aria-hidden="true">🐷✨</div>
+        <div class="pill-tag">REGALO ASMR INTERACTIVO</div>
+        <h1>Cerdito en las Nubes</h1>
+        <p class="subtitle">
+          Un pequeño viaje relajante, crujiente y luminoso hecho especialmente para ti, <strong>Solangy</strong>.
+        </p>
+
+        <div class="materials-preview">
+          <div class="mat-chip">
+            <span>🛏️</span>
+            <div><strong>Almohadas</strong><small>Esponjosas</small></div>
+          </div>
+          <div class="mat-chip">
+            <span>🍪</span>
+            <div><strong>Galletas</strong><small>Crocantes</small></div>
+          </div>
+          <div class="mat-chip">
+            <span>🫧</span>
+            <div><strong>Gelatinas</strong><small>Elásticas</small></div>
+          </div>
+          <div class="mat-chip">
+            <span>💎</span>
+            <div><strong>Cristales</strong><small>5 Secretos</small></div>
+          </div>
+        </div>
+
+        <p class="sound-note">🎧 Sube el volumen o usa audífonos para sentir cada sonido ASMR</p>
+
+        <button id="btn-start" class="btn-primary" type="button">
+          <span>Comenzar a saltar</span>
+          <span>💖</span>
+        </button>
+
+        <p class="controls-hint">
+          <strong>Celular:</strong> Desliza un dedo izquierda / derecha (salto automático)<br />
+          <strong>PC:</strong> Flechas ← → o teclas A / D
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HUD Minimalista -->
+  <header id="hud" class="hud hidden">
+    <div class="hud-left">
+      <div class="hud-progress-card" aria-label="Progreso de altura">
+        <div class="progress-header">
+          <span class="progress-title">ALTURA</span>
+          <span id="hud-level" class="progress-level">0 / 35</span>
+        </div>
+        <div class="progress-track">
+          <div id="hud-progress-fill" class="progress-fill"></div>
+          <div id="hud-pig-marker" class="pig-marker" aria-hidden="true">🐷</div>
+        </div>
+      </div>
+
+      <div id="combo-badge" class="combo-badge hidden" aria-live="polite">
+        <span class="combo-label">ASMR</span>
+        <strong id="hud-combo">x2</strong>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <div class="cp-counter" title="Mensajes descubiertos">
+        <span>💖</span>
+        <strong id="hud-cp">0/5</strong>
+      </div>
+      <button id="btn-mute" class="icon-btn" type="button" title="Silenciar / Activar sonido (M)" aria-label="Alternar sonido">
+        🔊
+      </button>
+    </div>
+  </header>
+
+  <!-- Tarjeta Romántica Flotante (Checkpoints de Solangy) -->
+  <aside id="romantic-toast" class="romantic-toast hidden" aria-live="polite">
+    <div class="toast-shimmer"></div>
+    <div id="toast-tag" class="toast-tag">💎 Mensaje 1 de 5</div>
+    <h3 id="toast-title">Para ti, Sol</h3>
+    <p id="toast-text"></p>
+  </aside>
+
+  <!-- Pequeña pista táctil inicial que se desvanece sola -->
+  <div id="drag-hint" class="drag-hint hidden" aria-hidden="true">
+    <span>← Desliza suavemente para guiar al cerdito →</span>
+  </div>
+
+  <!-- Modal Romántico Final (Nivel 35: Santuario Cósmico) -->
+  <section id="final-modal" class="overlay hidden" role="dialog" aria-modal="true">
+    <div class="neon-border-wrap final-wrap">
+      <div class="glass-card final-card">
+        <div class="final-icon" aria-hidden="true">💖🐷✨</div>
+        <div class="pill-tag">SANTUARIO CÓSMICO ALCANZADO</div>
+        <h2 id="final-title">¡Llegaste a la cima, Solangy!</h2>
+        <div id="final-letter" class="final-letter"></div>
+        <p id="final-signature" class="final-signature"></p>
+        <div class="final-actions">
+          <button id="btn-view-sky" class="btn-secondary" type="button">Ver el santuario 🌌</button>
+          <button id="btn-replay" class="btn-primary" type="button">Volver a jugar ↺</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Script Principal ES Module -->
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
